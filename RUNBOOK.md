@@ -1,6 +1,7 @@
 # RidePulse operations
 
-Use the university identity `shpa6505@colorado.edu`, project `ridepulse-dcs-2026`,
+Use the project account set as `ACCOUNT` in `scripts/cloud_support.py` (shown
+below as `$RP_ACCOUNT`), project `ridepulse-dcs-2026`,
 region `us-central1`. All scripts in `scripts/cloud_support.py` pass these values
 explicitly, including the quota project, so the unrelated Lab 5 default is not
 used. Never print or commit secret values.
@@ -33,8 +34,9 @@ loopback port 5434. The reviewed local binary is in ignored `work/`; installatio
 instructions for a fresh laptop are in the official Cloud SQL Auth Proxy docs.
 
 ```sh
-gcloud auth login shpa6505@colorado.edu
-CLOUDSDK_CORE_ACCOUNT=shpa6505@colorado.edu work/cloud-sql-proxy \
+RP_ACCOUNT=you@example.edu   # must match ACCOUNT in scripts/cloud_support.py
+gcloud auth login "$RP_ACCOUNT"
+CLOUDSDK_CORE_ACCOUNT="$RP_ACCOUNT" work/cloud-sql-proxy \
   --gcloud-auth --quota-project=ridepulse-dcs-2026 --port=5434 \
   ridepulse-dcs-2026:us-central1:ridepulse-postgres
 ```
@@ -60,7 +62,7 @@ deployment, apply migrations and initialize aggregates before relying on caching
 
 ```sh
 gcloud run services proxy ridepulse-dashboard --port=8502 --region=us-central1 \
-  --account=shpa6505@colorado.edu --project=ridepulse-dcs-2026 \
+  --account="$RP_ACCOUNT" --project=ridepulse-dcs-2026 \
   --billing-project=ridepulse-dcs-2026
 ```
 
@@ -168,11 +170,11 @@ same-message recovery and forwarding, and restores production subscription
 settings. It never injects synthetic public trips. Do not purge inspection/dev
 queues blindly. Only temporary test resources created by the harness are removed.
 
-## Monitoring and selected budget exception
+## Monitoring and budget
 
 `python scripts/setup_monitoring.py` idempotently upserts seven log metrics, the university email channel, two alert policies and the existing dashboard. Requires Logs Configuration Writer and Monitoring permissions. Definitions are in `infra/monitoring/`; deployment receipts are retained separately. Series are prospective; no data while paused is not proof of a cache fault. API per-endpoint p95 >1,000 ms and worker retryable error ratio >5% must persist for five minutes before alerting. The cache ratio denominator is logged cache hit/result attempts, excluding disabled/unversioned requests.
 
-Shivani chose to skip the proposal's budget alert. The API is enabled and `infra/monitoring/budget.json` contains the reviewed USD 10 monthly project-only notification plan, but no budget was created. `scripts/setup_budget.py` is an optional owner-side setup tool; budget notifications do not cap spending. Do not rerun it as part of ordinary start/stop.
+A USD 50/month account-level budget on the billing account covers this project, with alerts at 50, 90, 100 and 150%. No separate project-only budget was created; `infra/monitoring/budget.json` holds an unused USD 10 project-only definition, and `scripts/setup_budget.py` is an optional owner-side tool to create it. Budget alerts notify but do not cap spending, so session shutdown remains the main cost control. Do not run the setup tool as part of ordinary start/stop.
 
 ## Recording preflight
 

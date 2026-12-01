@@ -130,7 +130,8 @@ session troubleshooting.
 ### Authenticate and start the existing backend
 
 ```sh
-# Use a Google account that has access to the project.
+# Use a Google account that has access to the project. The session helpers use
+# ACCOUNT in scripts/cloud_support.py, so it must be the same account.
 RP_ACCOUNT=you@example.edu
 gcloud auth login "$RP_ACCOUNT"
 
@@ -305,16 +306,3 @@ docker compose --profile queue stop local-worker pubsub test-postgres
 ```
 
 `POSTGRES_PASSWORD` must still be set in `.env` for Compose interpolation, even when the primary local PostgreSQL service is not selected. Local emulator ports bind loopback only. The verification publishes twice through an actual push subscription and checks exact inserted rows and unchanged cache versions after duplicate delivery.
-
-## Team
-
-Team: **Harshitha Ravishankar and Shivani Dilipkumar Patel**. The code repository is public.
-This repository contains the implementation, deployment
-instructions, tests and reproducible experiment evidence.
-
-| Team member | Primary responsibilities |
-| --- | --- |
-| Harshitha Ravishankar | Ingestion and platform: data profiling, raw archives, SQL schema, batch/GBFS workers, Pub/Sub delivery and cloud infrastructure |
-| Shivani Dilipkumar Patel | Serving and evaluation: analytics API, versioned cache, dashboard, correctness tests, load/scaling experiments and demo |
-
-Both members shared integration, debugging and the final report.
