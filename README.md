@@ -6,9 +6,9 @@ Ravishankar and Shivani Dilipkumar Patel.
 The implemented ingestion layer collects NYC Citi Bike and Boulder BCycle GBFS
 snapshots, archives raw inputs in Google Cloud Storage, and ingests trip batches
 and station snapshots through a private Cloud Run worker into PostgreSQL.
-FastAPI analytics, versioned Redis caching, a Streamlit dashboard and an isolated
-PostgreSQL/Redis integration suite are now
-implemented; see [API.md](API.md) for endpoints, date/freshness rules and commands.
+On top of that, RidePulse provides FastAPI analytics, versioned Redis caching, a
+Streamlit dashboard and an isolated PostgreSQL/Redis integration suite; see
+[API.md](API.md) for endpoints, date/freshness rules and commands.
 The API, dashboard, worker and collector jobs are deployed in the project.
 The three web services require authenticated access; Redis is recreated for active sessions. Live authenticated Pub/Sub recovery, duplicate delivery and dead-letter
 forwarding have been verified. Owner migration `010` is applied and serving
@@ -121,11 +121,13 @@ session troubleshooting.
 ### Authenticate and start the existing backend
 
 ```sh
-gcloud auth login shpa6505@colorado.edu
+# Use a Google account that has access to the project.
+RP_ACCOUNT=you@example.edu
+gcloud auth login "$RP_ACCOUNT"
 
 # These explicit flags leave unrelated gcloud defaults unchanged.
 rp_gcloud() {
-  gcloud --account=shpa6505@colorado.edu \
+  gcloud --account="$RP_ACCOUNT" \
     --project=ridepulse-dcs-2026 --billing-project=ridepulse-dcs-2026 "$@"
 }
 RP_PROJECT=ridepulse-dcs-2026
@@ -139,10 +141,12 @@ RP_TAG="submission-$(date -u +%Y%m%dT%H%M%SZ)"
 ```
 
 Install the official [Cloud SQL Auth Proxy](https://docs.cloud.google.com/sql/docs/postgres/connect-auth-proxy)
-binary as `cloud-sql-proxy` on PATH. In a **second terminal**, keep it running:
+binary as `cloud-sql-proxy` on PATH. In a **second terminal**, set the same
+account and keep the proxy running:
 
 ```sh
-CLOUDSDK_CORE_ACCOUNT=shpa6505@colorado.edu cloud-sql-proxy \
+RP_ACCOUNT=you@example.edu
+CLOUDSDK_CORE_ACCOUNT="$RP_ACCOUNT" cloud-sql-proxy \
   --gcloud-auth --quota-project=ridepulse-dcs-2026 --port=5434 \
   ridepulse-dcs-2026:us-central1:ridepulse-postgres
 ```
@@ -235,8 +239,9 @@ After closing the dashboard/proxy, pause the paid backend:
 Expected: SQL activation policy `NEVER` and Redis absent. The helper disables
 publication and detaches push before stopping SQL; it preserves facts and raw
 objects. Cloud Run minimum instances zero does not stop SQL or Redis. Raw archive
-collection and retained storage can still incur charges. The budget alert was
-explicitly skipped; it is not an active spending cap.
+collection and retained storage can still incur charges. A USD 50/month
+account-level budget (alerts at 50/90/100/150%) covers the project; budget alerts
+notify but do not cap spending.
 
 Command references: [Cloud Build submit](https://docs.cloud.google.com/sdk/gcloud/reference/builds/submit),
 [Cloud Run deploy](https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy),
@@ -272,7 +277,7 @@ and timestamps when needed. Viewer mode hides developer controls. Low-availabili
 results include metadata-backed station names with cache invalidation after renames.
 The retained performance evaluation describes the earlier measured runtime; UI
 changes are not new load measurements. Before recording, start the full session
-and run `python scripts/verify_serving.py --require-fresh`. This requires fresh
+and run `.venv/bin/python scripts/verify_serving.py --require-fresh`. This requires fresh
 readings for both cities and proves repeated Redis hits for pickup/dropoff rankings
 and both route variants. Shortage dates come from each city's latest stored coverage.
 Use `--require-cache` for an explicitly historical walkthrough that permits stale
@@ -283,9 +288,9 @@ station readings. These checks do not start resources.
 The optional queue profile runs Google's real Pub/Sub emulator and the normal worker against the disposable `queue_fixture` schema. A read-only fixture directory substitutes for GCS; this is deliberately not an emulation of Storage generations or IAM. It never writes production tables.
 
 ```sh
-pip install -r requirements-test.txt
+.venv/bin/pip install -r requirements-test.txt
 docker compose --profile queue up -d --build --wait test-postgres pubsub local-worker
-python scripts/verify_local_queue.py
+.venv/bin/python scripts/verify_local_queue.py
 # Stop local queue resources after use:
 docker compose --profile queue stop local-worker pubsub test-postgres
 ```
@@ -297,3 +302,10 @@ docker compose --profile queue stop local-worker pubsub test-postgres
 Team: **Harshitha Ravishankar and Shivani Dilipkumar Patel**. The code repository is public.
 This repository contains the implementation, deployment
 instructions, tests and reproducible experiment evidence.
+
+| Team member | Primary responsibilities |
+| --- | --- |
+| Harshitha Ravishankar | Ingestion and platform: data profiling, raw archives, SQL schema, batch/GBFS workers, Pub/Sub delivery and cloud infrastructure |
+| Shivani Dilipkumar Patel | Serving and evaluation: analytics API, versioned cache, dashboard, correctness tests, load/scaling experiments and demo |
+
+Both members shared integration, debugging and the final report.
