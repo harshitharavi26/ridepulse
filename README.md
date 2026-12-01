@@ -292,10 +292,8 @@ docker compose --profile queue stop local-worker pubsub test-postgres
 
 `POSTGRES_PASSWORD` must still be set in `.env` for Compose interpolation, even when the primary local PostgreSQL service is not selected. Local emulator ports bind loopback only. The verification publishes twice through an actual push subscription and checks exact inserted rows and unchanged cache versions after duplicate delivery.
 
-## Team and grading access
+## Team
 
-Team: **Harshitha Ravishankar and Shivani Dilipkumar Patel**. Required grader
-accounts: `elgoodm`, `rezwan09` and `VedMulik`. The code repository is public.
-The written report and presentation/video are submitted separately through the
-course submission process. This repository contains the implementation, deployment
+Team: **Harshitha Ravishankar and Shivani Dilipkumar Patel**. The code repository is public.
+This repository contains the implementation, deployment
 instructions, tests and reproducible experiment evidence.
