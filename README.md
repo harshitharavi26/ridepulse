@@ -1,19 +1,28 @@
 # RidePulse
 
-Distributed bike-share trip and station analytics for CSCI 5253, by Harshitha
-Ravishankar and Shivani Dilipkumar Patel.
+**CSCI 5253 Datacenter Scale Computing, Fall 2026 — final project**
 
-The implemented ingestion layer collects NYC Citi Bike and Boulder BCycle GBFS
-snapshots, archives raw inputs in Google Cloud Storage, and ingests trip batches
-and station snapshots through a private Cloud Run worker into PostgreSQL.
-On top of that, RidePulse provides FastAPI analytics, versioned Redis caching, a
-Streamlit dashboard and an isolated PostgreSQL/Redis integration suite; see
-[API.md](API.md) for endpoints, date/freshness rules and commands.
-The API, dashboard, worker and collector jobs are deployed in the project.
-The three web services require authenticated access; Redis is recreated for active sessions. Live authenticated Pub/Sub recovery, duplicate delivery and dead-letter
-forwarding have been verified. Owner migration `010` is applied and serving
-aggregates reconcile with all trip facts. See [RUNBOOK.md](RUNBOOK.md) for
-operations and [EXPERIMENTS.md](EXPERIMENTS.md) for reproducible evaluation.
+**Team:** Harshitha Ravishankar and Shivani Dilipkumar Patel
+
+RidePulse is a cloud service on Google Cloud that collects bike-share data, loads
+it into a database in parallel, and serves analytics through a REST API and a
+dashboard. It covers New York (Citi Bike April 2026 trip history, 3.86 million
+trips) and Boulder (BCycle live station availability).
+
+How it works:
+
+- **Collect:** Cloud Scheduler runs collector jobs that fetch GBFS station feeds
+  every five minutes and save the raw files to Cloud Storage.
+- **Queue and process:** each file becomes a Pub/Sub task; Cloud Run workers
+  validate the rows and load them into Cloud SQL (PostgreSQL) with duplicate-safe
+  inserts, so retried tasks never double-count.
+- **Serve:** a FastAPI REST API answers queries (busiest stations, routes, hourly
+  patterns, availability), caching results in Redis under data-versioned keys. A
+  Streamlit dashboard reads only from the API.
+
+All services are deployed and require authenticated access. See
+[API.md](API.md) for endpoints, [RUNBOOK.md](RUNBOOK.md) for operations and
+[EXPERIMENTS.md](EXPERIMENTS.md) for the evaluation.
 
 ## Verified data
 
