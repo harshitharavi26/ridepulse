@@ -1,6 +1,6 @@
 # RidePulse
 
-**CSCI 5253 Datacenter Scale Computing, Fall 2026 — final project**
+**CSCI 5253 Datacenter Scale Computing, Fall 2026 — Final Project**
 
 **Team:** Harshitha Ravishankar and Shivani Dilipkumar Patel
 
