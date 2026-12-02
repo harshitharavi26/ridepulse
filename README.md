@@ -49,7 +49,6 @@ Performance figures are based on bounded experiments on the deployed system, not
 - [Deploy to Google Cloud Run](#deploy-to-google-cloud-run)
 - [Performance Evaluation](#performance-evaluation)
 - [Documentation](#documentation)
-- [Team](#team)
 
 ## Dashboard Preview
 
@@ -519,6 +518,3 @@ Detailed experimental methodology, benchmark results, limitations, and visualiza
 | [EXPERIMENTS.md](EXPERIMENTS.md) | Experimental methodology, benchmarks and reproducibility |
 | [Experiment Results](experiments/results/) | Raw evidence, evaluation results, logs and visualizations |
 
-
-
-**Semester:** Fall 2026
